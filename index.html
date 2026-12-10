@@ -182,13 +182,35 @@ function inv(){
   var u="https://t.me"+encodeURIComponent("https://t.me")+"&text="+encodeURIComponent("Го в CF FACEIT!");
   if(window.Telegram&&window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(u); else window.open(u);
 }
-var myCh=null;
-function drawChart(st){
-  if(typeof Chart==='undefined') return;
-  var c=document.getElementById('ch').getContext('2d');
-  if(myCh) myCh.destroy();
-  myCh=new Chart(c,{type:'line',data:{labels:st.h.map((_,i)=>i===0?'Старт':'#'+i),datasets:new Array({data:st.h,borderColor:'#ff5500',backgroundColor:'rgba(255,85,0,0.15)',borderWidth:3,fill:true,tension:0.3})},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2a2a'}},x:{grid:{display:false}}}}});
+var myCh = null;
+function drawChart(st) {
+  if (typeof Chart === 'undefined') return;
+  var ctx = document.getElementById('ch').getContext('2d');
+  if (myCh) myCh.destroy();
+  var lbls = new Array();
+  for (var i = 0; i < st.h.length; i++) {
+    lbls.push(i === 0 ? 'Старт' : '#' + i);
+  }
+  var ds = new Array({
+    data: st.h,
+    borderColor: '#ff5500',
+    backgroundColor: 'rgba(255,85,0,0.15)',
+    borderWidth: 3,
+    fill: true,
+    tension: 0.3
+  });
+  myCh = new Chart(ctx, {
+    type: 'line',
+    data: { labels: lbls, datasets: ds },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: '#2a2a2a' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
 }
-</script>
+  </script>
 </body>
 </html>
