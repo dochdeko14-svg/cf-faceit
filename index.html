@@ -178,7 +178,7 @@ function togSearch(){
   } else {
     b.innerText='ИГРАТЬ 5v5'; b.classList.remove('red'); s.style.display='none'; clearInterval(tmr);
   }
-}
+function inv(){
   var u="https://t.me"+encodeURIComponent("https://t.me")+"&text="+encodeURIComponent("Го в CF FACEIT!");
   if(window.Telegram&&window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(u); else window.open(u);
 }
