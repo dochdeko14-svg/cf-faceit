@@ -171,7 +171,7 @@ var srch=false, tmr, sec=0;
 function togSearch(){
   srch=!srch; var b=document.getElementById('p-btn'), s=document.getElementById('s-stat');
   if(srch){ b.innerText='ОТМЕНА'; b.classList.add('red'); s.style.display='block'; sec=0;
-    tmr=setInterval(function(){ sec++; document.getElementById('tmr').innerText=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },1000);
+    tmr=setInterval(function(){ } else { b.innerText='ИГРАТЬ 5v5'; b.classList.remove('red'); s.style.display='none'; clearInterval(tmr); } }sec++; document.getElementById('tmr').innerText=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); },1000);
 function inv(){
   var u="https://t.me"+encodeURIComponent("https://t.me")+"&text="+encodeURIComponent("Го в CF FACEIT!");
   if(window.Telegram&&window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(u); else window.open(u);
