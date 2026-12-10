@@ -1,370 +1,179 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CF FACEIT</title>
-<style>
-body { background:#0f0f0f; color:#fff; font-family:sans-serif; margin:0; padding:16px 16px 80px; }
-.card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:16px; margin-bottom:14px; }
-.btn { width:100%; background:#ff5500; color:#fff; border:none; padding:16px; font-size:16px; font-weight:900; border-radius:12px; cursor:pointer; text-transform:uppercase; }
-.btn2 { width:100%; background:#262626; color:#fff; border:1px solid #333; padding:12px; font-size:14px; font-weight:700; border-radius:10px; cursor:pointer; margin-top:8px; }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-.box { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:10px; padding:12px; text-align:center; }
-.val { font-size:22px; font-weight:900; color:#ff5500; }
-.lbl { font-size:12px; color:#888; margin-top:4px; }
-.page { display:none; }
-.page.active { display:block; }
-.nav { position:fixed; bottom:0; left:0; right:0; background:#141414; border-top:1px solid #2a2a2a; display:flex; justify-content:space-around; padding:10px 0; z-index:50; }
-.nav-i { color:#888; font-size:11px; font-weight:700; text-align:center; cursor:pointer; }
-.nav-i.active { color:#ff5500; }
-.modal { position:fixed; inset:0; background:rgba(0,0,0,0.96); display:none; align-items:center; justify-content:center; padding:16px; z-index:99; overflow-y:auto; }
-input { width:100%; box-sizing:border-box; padding:12px; margin:6px 0; background:#111; border:1px solid #333; color:#fff; border-radius:8px; font-size:15px; }
-.bar-wrap { display:flex; align-items:flex-end; gap:6px; height:110px; padding-top:20px; border-bottom:1px solid #333; }
-.bar { flex:1; background:#ff5500; border-radius:4px 4px 0 0; min-height:10px; }
-.bar.peak { background:#ffd700; }
-.top-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2a2a2a; }
-.top-row:last-child { border-bottom:none; }
-.map-btn { width:100%; padding:14px; margin-bottom:8px; border-radius:10px; border:1px solid #333; background:#222; color:#fff; font-weight:800; font-size:15px; display:flex; justify-content:space-between; cursor:pointer; }
-.map-btn.banned { background:#141414; color:#555; text-decoration:line-through; border-color:#222; cursor:default; }
-.map-btn.picked { background:#ff5500; color:#fff; border-color:#ff5500; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CF FACEIT</title>
+  <style>
+    body { background: #0f0f0f; color: #fff; font-family: sans-serif; margin: 0; padding: 16px 16px 85px; }
+    .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .btn { width: 100%; background: #ff5500; color: #fff; border: none; padding: 16px; font-size: 16px; font-weight: 900; border-radius: 10px; cursor: pointer; }
+    .btn:active { opacity: 0.85; }
+    .btn2 { width: 100%; background: #262626; color: #fff; border: 1px solid #333; padding: 12px; font-size: 14px; font-weight: 700; border-radius: 10px; margin-top: 8px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .box { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px; text-align: center; }
+    .val { font-size: 22px; font-weight: 900; color: #ff5500; }
+    .lbl { font-size: 12px; color: #888; margin-top: 4px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141414; border-top: 1px solid #2a2a2a; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    .nav-i { color: #888; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; flex: 1; }
+    .nav-i.active { color: #ff5500; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.96); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; overflow-y: auto; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0; background: #111; border: 1px solid #333; color: #fff; border-radius: 8px; font-size: 14px; }
+    .bar-wrap { display: flex; align-items: flex-end; gap: 6px; height: 110px; padding-top: 20px; border-bottom: 1px solid #333; }
+    .bar { flex: 1; background: #ff5500; border-radius: 4px 4px 0 0; min-height: 10px; }
+    .bar.peak { background: #ffd700; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #2a2a2a; }
+    .top-row:last-child { border-bottom: none; }
+    .map-btn { width: 100%; padding: 14px; margin-bottom: 8px; border-radius: 10px; border: 1px solid #333; background: #222; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .map-btn.banned { background: #141414; color: #555; text-decoration: line-through; border-color: #222; cursor: default; }
+    .map-btn.picked { background: #ff5500; color: #fff; border-color: #ff5500; }
+  </style>
 </head>
 <body>
 
-<div id="reg" class="modal">
-  <div class="card" style="width:100%;max-width:340px;">
-    <h2 style="margin:0 0 10px;">Регистрация</h2>
-    <input id="in-n" placeholder="Твой ник в CounterFlame">
-    <input id="in-i" placeholder="Твой игровой ID">
-    <button class="btn" id="btn-reg">Сохранить профиль</button>
-  </div>
-</div>
-
-<div id="match-screen" class="modal">
-  <div class="card" style="width:100%;max-width:360px;">
-    <div style="text-align:center;font-weight:900;color:#ff5500;font-size:18px;margin-bottom:10px;">МАТЧ НАЙДЕН (1v1)</div>
-    <div class="grid" style="margin-bottom:10px;">
-      <div class="box" style="padding:8px;"><div class="lbl">КОМАНДА A</div><div id="m-ta" style="font-weight:800;margin-top:4px;">---</div></div>
-      <div class="box" style="padding:8px;"><div class="lbl">КОМАНДА B</div><div id="m-tb" style="font-weight:800;margin-top:4px;">---</div></div>
-    </div>
-    <div id="m-status" style="text-align:center;font-weight:700;font-size:13px;color:#ffd700;margin-bottom:10px;">Бан карт...</div>
-    <div id="m-maps"></div>
-    <div id="m-ready" style="display:none;background:#111;border:1px solid #ff5500;border-radius:10px;padding:12px;text-align:center;margin-top:10px;">
-      <div style="font-size:12px;color:#888;">ТВОЯ СТОРОНА</div>
-      <div id="m-side" style="font-size:20px;font-weight:900;color:#4caf50;margin:4px 0;">CT</div>
-      <div style="font-size:12px;color:#888;margin-top:6px;">КОД ЛОББИ В ИГРЕ</div>
-      <div id="m-code" style="font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;margin:4px 0;">CF-0000</div>
-      <button class="btn" id="btn-finish" style="margin-top:10px;padding:12px;font-size:14px;">Матч доигран → Отчёт</button>
+  <!-- МОДАЛКА РЕГИСТРАЦИИ -->
+  <div id="reg" class="modal">
+    <div class="card" style="width:100%;max-width:340px;">
+      <h2 style="margin:0 0 10px;">Регистрация</h2>
+      <input id="in-n" placeholder="Твой ник в CounterFlame">
+      <input id="in-i" placeholder="Твой игровой ID">
+      <button class="btn" id="btn-reg">Сохранить профиль</button>
     </div>
   </div>
-</div>
 
-<div id="m-box" class="modal">
-  <div class="card" style="width:100%;max-width:350px;">
-    <h2 style="margin:0 0 6px;">Отчёт о матче</h2>
-    <div style="font-size:12px;color:#888;margin-bottom:10px;">Введи счёт и прикрепи скриншот таблицы:</div>
-    <div class="grid">
-      <div><div class="lbl">Наши раунды</div><input type="number" id="r1" value="13"></div>
-      <div><div class="lbl">Раунды врага</div><input type="number" id="r2" value="5"></div>
-      <div><div class="lbl">Убийства (K)</div><input type="number" id="k1" value="18"></div>
-      <div><div class="lbl">Смерти (D)</div><input type="number" id="d1" value="10"></div>
-    </div>
-    <div class="lbl">Скриншот таблицы (Tab):</div>
-    <input type="file" id="scr-file" accept="image/*" style="padding:8px;font-size:13px;">
-    <div id="rep-err" style="color:#ff4444;font-size:12px;font-weight:700;margin:6px 0;"></div>
-    <button class="btn" id="btn-calc">Отправить и начислить ELO</button>
-    <button class="btn2" id="btn-close-m" style="display:none;">Закрыть (только для теста)</button>
-  </div>
-</div>
-
-<div id="p-play" class="page active">
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-    <div>
-      <div class="lbl">ИГРОК</div>
-      <div id="u-nick" style="font-size:18px;font-weight:900;">---</div>
-      <div id="u-id" class="lbl">ID: ---</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="text-align:right;">
-        <div id="u-elo" style="font-weight:900;font-size:16px;">1000 ELO</div>
-        <div id="u-lvl-txt" class="lbl">LVL 4</div>
+  <!-- МОДАЛКА МАТЧА (БАНЫ И ЛОББИ) -->
+  <div id="match-screen" class="modal">
+    <div class="card" style="width:100%;max-width:360px;">
+      <div style="text-align:center;font-weight:900;color:#ff5500;font-size:18px;margin-bottom:10px;">МАТЧ НАЙДЕН (1v1)</div>
+      <div class="grid" style="margin-bottom:10px;">
+        <div class="box" style="padding:8px;"><div class="lbl">КОМАНДА A</div><div id="m-ta" style="font-weight:800;margin-top:4px;">---</div></div>
+        <div class="box" style="padding:8px;"><div class="lbl">КОМАНДА B</div><div id="m-tb" style="font-weight:800;margin-top:4px;">---</div></div>
       </div>
-      <div id="u-badge"></div>
+      <div id="m-status" style="text-align:center;font-weight:700;font-size:13px;color:#ffd700;margin-bottom:10px;">Бан карт...</div>
+      <div id="m-maps"></div>
+      <div id="m-ready" style="display:none;background:#111;border:1px solid #ff5500;border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:12px;color:#888;">ТВОЯ СТОРОНА</div>
+        <div id="m-side" style="font-size:20px;font-weight:900;color:#4caf50;margin:4px 0;">CT</div>
+        <div style="font-size:12px;color:#888;margin-top:6px;">КОД ЛОББИ В ИГРЕ</div>
+        <div id="m-code" style="font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;margin:4px 0;">CF-0000</div>
+        <button class="btn" id="btn-finish" style="margin-top:10px;padding:12px;font-size:14px;">Матч доигран → Отчёт</button>
+      </div>
     </div>
   </div>
-  <div class="card">
-    <div style="font-weight:800;margin-bottom:8px;">ЛОББИ (1/5)</div>
-    <div id="u-lead" style="color:#4caf50;">👑 Ты (Лидер) — Готов</div>
-    <button class="btn2" id="btn-inv">+ Пригласить друга</button>
+
+  <!-- МОДАЛКА ОТЧЁТА О МАТЧЕ -->
+  <div id="m-box" class="modal">
+    <div class="card" style="width:100%;max-width:350px;">
+      <h2 style="margin:0 0 6px;">Отчёт о матче</h2>
+      <div style="font-size:12px;color:#888;margin-bottom:10px;">Введи счёт и прикрепи скриншот таблицы</div>
+      <div class="grid">
+        <div><div class="lbl">Наши раунды</div><input type="number" id="r1" value="13"></div>
+        <div><div class="lbl">Раунды врага</div><input type="number" id="r2" value="5"></div>
+        <div><div class="lbl">Убийства (K)</div><input type="number" id="k1" value="18"></div>
+        <div><div class="lbl">Смерти (D)</div><input type="number" id="d1" value="10"></div>
+      </div>
+      <div class="lbl">Скриншот таблицы (Tab)</div>
+      <input type="file" id="scr-file" accept="image/*" style="padding:8px;font-size:13px;">
+      <div id="rep-err" style="color:#ff4444;font-size:12px;font-weight:700;margin:6px 0;"></div>
+      <button class="btn" id="btn-calc">Отправить и начислить ELO</button>
+      <button class="btn2" id="btn-close-m" style="display:none;">Закрыть (только для теста)</button>
+    </div>
   </div>
-  <div id="q-info" style="text-align:center;color:#ffd700;font-size:13px;font-weight:700;margin-bottom:10px;display:none;"></div>
-  <button class="btn" id="btn-play">ИГРАТЬ 1v1 (ТЕСТ)</button>
-  <button class="btn2" id="btn-test-m" style="border-color:#ff5500;">📝 Тест: Записать матч (потом уберём)</button>
-</div>
 
-<div id="p-stats" class="page">
-  <h2 style="margin:0 0 12px;">Статистика</h2>
-  <div class="grid">
-    <div class="box"><div class="val" id="st-elo">1000</div><div class="lbl">Текущий ELO</div></div>
-    <div class="box"><div class="val" id="st-peak" style="color:#ffd700;">1000</div><div class="lbl">Пик ELO</div></div>
-    <div class="box"><div class="val" id="st-kd">0.00</div><div class="lbl">K/D</div></div>
-    <div class="box"><div class="val" id="st-avg">0.0</div><div class="lbl">AVG</div></div>
+  <!-- СТРАНИЦА: ИГРАТЬ -->
+  <div id="p-play" class="page active">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="lbl">ИГРОК</div>
+        <div id="u-nick" style="font-size:18px;font-weight:900;">---</div>
+        <div id="u-id" class="lbl">ID: ---</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="text-align:right;">
+          <div id="u-elo" style="font-weight:900;font-size:16px;">1000 ELO</div>
+          <div id="u-lvl-txt" class="lbl">LVL 4</div>
+        </div>
+        <div id="u-badge"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px;">ЛОББИ (1/5)</div>
+      <div id="u-lead" style="color:#4caf50;">👑 Ты (Лидер) — Готов</div>
+      <button class="btn2" id="btn-inv">Пригласить друга</button>
+    </div>
+
+    <div class="card">
+      <div id="q-info" style="text-align:center;color:#ffd700;font-size:13px;font-weight:700;margin-bottom:10px;display:none;"></div>
+      <button class="btn" id="btn-play">ИГРАТЬ 1v1 (ТЕСТ)</button>
+      <button class="btn2" id="btn-test-m" style="border-color:#ff5500;">🛠 Тест: Записать матч (потом уберём)</button>
+    </div>
   </div>
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:8px;">График ELO (золотой — пик)</div>
-    <div class="bar-wrap" id="chart"></div>
+
+  <!-- СТРАНИЦА: СТАТИСТИКА -->
+  <div id="p-stats" class="page">
+    <h2 style="margin:0 0 12px;">Статистика</h2>
+    <div class="grid">
+      <div class="box"><div class="val" id="st-elo">1000</div><div class="lbl">Текущий ELO</div></div>
+      <div class="box"><div class="val" id="st-peak" style="color:#ffd700;">1000</div><div class="lbl">Пик ELO</div></div>
+      <div class="box"><div class="val" id="st-kd">0.00</div><div class="lbl">K/D</div></div>
+      <div class="box"><div class="val" id="st-avg">0.0</div><div class="lbl">AVG</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">График ELO (золотой — пик)</div>
+      <div class="bar-wrap" id="chart"></div>
+    </div>
   </div>
-</div>
 
-<div id="p-hist" class="page">
-  <h2 style="margin:0 0 12px;">История матчей</h2>
-  <div class="card" id="hist-list"><div style="color:#888;text-align:center;">Пока нет сыгранных матчей</div></div>
-</div>
+  <!-- СТРАНИЦА: ИСТОРИЯ -->
+  <div id="p-hist" class="page">
+    <h2 style="margin:0 0 12px;">История матчей</h2>
+    <div class="card" id="hist-list"><div style="color:#888;text-align:center;">Пока нет сыгранных матчей</div></div>
+  </div>
 
-<div id="p-top" class="page">
-  <h2 style="margin:0 0 12px;">Топ-100 игроков</h2>
-  <div class="card" id="top-list"><div style="color:#888;text-align:center;">Загрузка...</div></div>
-  <button class="btn2" id="btn-ref-top">🔄 Обновить список</button>
-</div>
+  <!-- СТРАНИЦА: ТОП-100 -->
+  <div id="p-top" class="page">
+    <h2 style="margin:0 0 12px;">Топ-100 игроков</h2>
+    <div class="card" id="top-list"><div style="color:#888;text-align:center;">Загрузка...</div></div>
+    <button class="btn2" id="btn-ref-top">🔄 Обновить список</button>
+  </div>
 
-<div class="nav">
-  <div class="nav-i active" data-t="play">🎮<br>Играть</div>
-  <div class="nav-i" data-t="stats">📈<br>Стата</div>
-  <div class="nav-i" data-t="hist">📜<br>История</div>
-  <div class="nav-i" data-t="top">🏆<br>Топ-100</div>
-</div>
-<script>
-var SB_HOST = 'https://' + 'zrmijtaieavyqwekmtls' + '.supabase.co/rest/v1/';
-var SB_KEY = 'sb_publishable__f2dayrio_Tsxffmrb4xbg_uCEzMHkL';
-var BOT_TOKEN = '9123601100:AAEqzbPOBJ5VCyKA5tkWnXGBynEL4mrpnPY';
-var ADMIN_CHAT = '-1005995328728';
-var ALL_MAPS = new Array('Mirage', 'Dust 2', 'Vertigo', 'Inferno');
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <div class="nav">
+    <div class="nav-i active" data-t="play">🎮<br>Играть</div>
+    <div class="nav-i" data-t="stats">📊<br>Стата</div>
+    <div class="nav-i" data-t="hist">📜<br>История</div>
+    <div class="nav-i" data-t="top">🏆<br>Топ-100</div>
+  </div>
 
-var st = JSON.parse(localStorage.getItem('cf_v4') || '{"elo":1000,"peak":1000,"k":0,"d":0,"m":0,"h":[1000],"hist":[]}');
+  <script>
+    var SB_HOST = 'https://supabase.co';
+    var SB_KEY = 'sb_publishable_f2dayrio_Tsxtfmr64xbg_uCFzNHkl';
+    var BOT_TOKEN = '9123601100:AAEpkbP00J5VcyKA5tKWhXGynEL4nrpnPV';
+    var ADMIN_CHAT = '-1005995328728';
+    var ALL_MAPS = ['Mirage', 'Dust 2', 'Vertigo', 'Inferno'];
 
-function getLvlData(elo) {
-  if (elo >= 2001) return { l: 10, c: '#ff0000', p: 96 };
-  if (elo >= 1751) return { l: 9, c: '#ff6600', p: 88 };
-  if (elo >= 1531) return { l: 8, c: '#ff6600', p: 78 };
-  if (elo >= 1351) return { l: 7, c: '#ffcf00', p: 68 };
-  if (elo >= 1201) return { l: 6, c: '#ffcf00', p: 58 };
-  if (elo >= 1051) return { l: 5, c: '#ffcf00', p: 48 };
-  if (elo >= 901) return { l: 4, c: '#ffcf00', p: 38 };
-  if (elo >= 751) return { l: 3, c: '#1ce400', p: 28 };
-  if (elo >= 501) return { l: 2, c: '#1ce400', p: 18 };
-  return { l: 1, c: '#e0e0e0', p: 10 };
-}
+    var st = JSON.parse(localStorage.getItem('cf_v4') || '{"elo":1000,"peak":1000,"k":0,"d":0,"m":0,"h":[1000],"hist":[]}');
 
-function makeBadge(elo, size) {
-  var d = getLvlData(elo);
-  var r = 18;
-  var circ = 2 * Math.PI * r;
-  var dash = (d.p / 100) * circ;
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 44 44">' +
-    '<circle cx="22" cy="22" r="20" fill="#181818"/>' +
-    '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="#2c2c2c" stroke-width="4"/>' +
-    '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="' + d.c + '" stroke-width="4" stroke-dasharray="' + dash + ' ' + circ + '" transform="rotate(135 22 22)" stroke-linecap="round"/>' +
-    '<text x="22" y="27" text-anchor="middle" fill="' + d.c + '" font-size="15" font-weight="900">' + d.l + '</text>' +
-  '</svg>';
-}
-
-function sbReq(path, method, body) {
-  var opts = {
-    method: method || 'GET',
-    headers: {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
-      'Content-Type': 'application/json'
+    // Уровни строго как на картинке (1–10 LVL)
+    function getLvlData(elo) {
+      if (elo >= 2001) return { l: 10, c: '#ff1e00', p: 92 };
+      if (elo >= 1751) return { l: 9,  c: '#ff5500', p: 82 };
+      if (elo >= 1531) return { l: 8,  c: '#ff7700', p: 72 };
+      if (elo >= 1351) return { l: 7,  c: '#ffaa00', p: 62 };
+      if (elo >= 1201) return { l: 6,  c: '#ffc800', p: 52 };
+      if (elo >= 1051) return { l: 5,  c: '#ffd700', p: 42 };
+      if (elo >= 901)  return { l: 4,  c: '#ffe600', p: 32 };
+      if (elo >= 751)  return { l: 3,  c: '#2ecc71', p: 22 };
+      if (elo >= 501)  return { l: 2,  c: '#2ecc71', p: 13 };
+      return { l: 1, c: '#ffffff', p: 6 };
     }
-  };
-  if (method === 'POST') opts.headers['Prefer'] = 'resolution=merge-duplicates';
-  if (body) opts.body = JSON.stringify(body);
-  return fetch(SB_HOST + path, opts);
-}
 
-function syncCloud() {
-  var n = localStorage.getItem('cf_n');
-  var i = localStorage.getItem('cf_i');
-  if (!n || !i) return;
-  sbReq('players?on_conflict=game_id', 'POST', {
-    game_id: i, nick: n, elo: st.elo, peak: st.peak, kills: st.k, deaths: st.d, matches: st.m
-  }).catch(function(){});
-}
-
-function loadTop() {
-  var box = document.getElementById('top-list');
-  box.innerHTML = '<div style="color:#888;text-align:center;">Загрузка...</div>';
-  sbReq('players?select=nick,elo,kills,deaths&order=elo.desc&limit=100')
-  .then(function(r) { return r.json(); })
-  .then(function(list) {
-    if (!Array.isArray(list) || list.length === 0) {
-      box.innerHTML = '<div style="color:#888;text-align:center;">Пока нет игроков</div>';
-      return;
-    }
-    var html = '';
-    for (var x = 0; x < list.length; x++) {
-      var p = list[x];
-      var col = x === 0 ? '#ffd700' : x === 1 ? '#c0c0c0' : x === 2 ? '#cd7f32' : '#888';
-      var kd = p.deaths > 0 ? (p.kills / p.deaths).toFixed(2) : Number(p.kills || 0).toFixed(2);
-      html += '<div class="top-row">' +
-        '<div style="display:flex;align-items:center;gap:8px;"><b style="color:' + col + ';">#' + (x + 1) + '</b>' + makeBadge(p.elo, 28) + '<div><b>' + p.nick + '</b><div style="font-size:11px;color:#888;">K/D: ' + kd + '</div></div></div>' +
-        '<b style="color:#ff5500;">' + p.elo + ' ELO</b>' +
-      '</div>';
-    }
-    box.innerHTML = html;
-  })
-  .catch(function() { box.innerHTML = '<div style="color:#cc2929;text-align:center;">Ошибка загрузки</div>'; });
-}
-
-function render() {
-  var n = localStorage.getItem('cf_n');
-  var i = localStorage.getItem('cf_i');
-  if (!n || !i) { document.getElementById('reg').style.display = 'flex'; return; }
-  document.getElementById('u-nick').innerText = n;
-  document.getElementById('u-id').innerText = 'ID: ' + i;
-  document.getElementById('u-lead').innerText = '👑 ' + n + ' (Лидер) — Готов';
-  document.getElementById('u-elo').innerText = st.elo + ' ELO';
-  var ld = getLvlData(st.elo);
-  document.getElementById('u-lvl-txt').innerText = 'LVL ' + ld.l;
-  document.getElementById('u-badge').innerHTML = makeBadge(st.elo, 48);
-  document.getElementById('st-elo').innerText = st.elo;
-  document.getElementById('st-peak').innerText = st.peak;
-  document.getElementById('st-kd').innerText = st.d > 0 ? (st.k / st.d).toFixed(2) : st.k.toFixed(2);
-  document.getElementById('st-avg').innerText = st.m > 0 ? (st.k / st.m).toFixed(1) : '0.0';
-
-  var ch = document.getElementById('chart');
-  ch.innerHTML = '';
-  var max = Math.max.apply(null, st.h);
-  for (var x = 0; x < st.h.length; x++) {
-    var b = document.createElement('div');
-    b.className = 'bar' + (st.h[x] === st.peak && st.peak > 1000 ? ' peak' : '');
-    b.style.height = Math.max(15, Math.round((st.h[x] / max) * 100)) + '%';
-    ch.appendChild(b);
-  }
-
-  var hl = document.getElementById('hist-list');
-  if (st.hist && st.hist.length > 0) {
-    var hHtml = '';
-    for (var k = st.hist.length - 1; k >= 0; k--) {
-      var item = st.hist[k];
-      var c = item.ch > 0 ? '#4caf50' : '#ff4444';
-      hHtml += '<div class="top-row"><div><b>' + item.map + '</b> (' + item.score + ')<div style="font-size:11px;color:#888;">K/D: ' + item.kd + ' • Скрин отправлен</div></div><b style="color:' + c + ';">' + (item.ch > 0 ? '+' : '') + item.ch + ' ELO</b></div>';
-    }
-    hl.innerHTML = hHtml;
-  }
-
-  if (localStorage.getItem('cf_pending_match')) {
-    document.getElementById('btn-close-m').style.display = 'none';
-    document.getElementById('m-box').style.display = 'flex';
-  }
-  syncCloud();
-}
-
-document.getElementById('btn-reg').onclick = function() {
-  var n = document.getElementById('in-n').value.trim();
-  var i = document.getElementById('in-i').value.trim();
-  if (!n || !i) return;
-  localStorage.setItem('cf_n', n);
-  localStorage.setItem('cf_i', i);
-  document.getElementById('reg').style.display = 'none';
-  render();
-};
-
-document.getElementById('btn-test-m').onclick = function() {
-  document.getElementById('btn-close-m').style.display = 'block';
-  document.getElementById('m-box').style.display = 'flex';
-};
-document.getElementById('btn-close-m').onclick = function() {
-  document.getElementById('m-box').style.display = 'none';
-};
-
-var qTimer = null, qSec = 0, activeMatch = null;
-document.getElementById('btn-play').onclick = function() {
-  var i = localStorage.getItem('cf_i');
-  var n = localStorage.getItem('cf_n');
-  if (qTimer) {
-    clearInterval(qTimer); qTimer = null;
-    this.innerText = 'ИГРАТЬ 1v1 (ТЕСТ)';
-    this.style.background = '#ff5500';
-    document.getElementById('q-info').style.display = 'none';
-    sbReq('queue?game_id=eq.' + encodeURIComponent(i), 'DELETE');
-    return;
-  }
-  qSec = 0;
-  this.innerText = 'ОТМЕНИТЬ ПОИСК';
-  this.style.background = '#cc2929';
-  var qi = document.getElementById('q-info');
-  qi.style.display = 'block';
-  sbReq('queue?on_conflict=game_id', 'POST', { game_id: i, nick: n, elo: st.elo, joined_at: Date.now() });
-
-  qTimer = setInterval(function() {
-    qSec += 3;
-    var range = qSec <= 60 ? 100 : qSec <= 90 ? 200 : 200 + Math.floor((qSec - 90) / 15) * 100;
-    qi.innerText = 'Поиск соперника (' + qSec + 'с) • Диапазон: ±' + range + ' ELO';
-
-    sbReq('matches?status=neq.done&or=(cap_a.eq.' + encodeURIComponent(i) + ',cap_b.eq.' + encodeURIComponent(i) + ')')
-    .then(function(r) { return r.json(); })
-    .then(function(ms) {
-      if (Array.isArray(ms) && ms.length > 0) {
-        clearInterval(qTimer); qTimer = null;
-        openMatch(ms[0]);
-        return;
-      }
-      sbReq('queue?order=joined_at.asc')
-      .then(function(r) { return r.json(); })
-      .then(function(qList) {
-        if (!Array.isArray(qList) || qList.length < 2) return;
-        var me = null, opp = null;
-        for (var a = 0; a < qList.length; a++) {
-          if (qList[a].game_id === i) me = qList[a];
-        }
-        if (!me) return;
-        for (var b = 0; b < qList.length; b++) {
-          if (qList[b].game_id !== i && Math.abs(qList[b].elo - me.elo) <= range) {
-            opp = qList[b]; break;
-          }
-        }
-        if (opp && me.game_id < opp.game_id) {
-          var mid = 'M_' + Date.now();
-          var sideA = Math.random() > 0.5 ? 'CT' : 'T';
-          var code = 'CF-' + Math.floor(1000 + Math.random() * 9000);
-          sbReq('matches', 'POST', {
-            id: mid, team_a: me.nick, team_b: opp.nick, cap_a: me.game_id, cap_b: opp.game_id,
-            banned: '', turn: me.game_id, map_picked: '', side_a: sideA, lobby_code: code, status: 'banning'
-          }).then(function() {
-            sbReq('queue?game_id=eq.' + encodeURIComponent(me.game_id), 'DELETE');
-            sbReq('queue?game_id=eq.' + encodeURIComponent(opp.game_id), 'DELETE');
-          });
-        }
-      });
-    });
-  }, 3000);
-};
-
-var mPoll = null;
-function openMatch(m) {
-  activeMatch = m;
-  document.getElementById('q-info').style.display = 'none';
-  document.getElementById('btn-play').innerText = 'ИГРАТЬ 1v1 (ТЕСТ)';
-  document.getElementById('btn-play').style.background = '#ff5500';
-  document.getElementById('match-screen').style.display = 'flex';
-  renderMatchUI(m);
-  if (mPoll) clearInterval(mPoll);
-  mPoll = setInterval(function() {
-    sbReq('matches?id=eq.' + encodeURIComponent(m.id)).then(function(r) { return r.json(); }).then(function(arr) {
-      if (Array.isArray(arr) && arr.length > 0) {
-        activeMatch = arr[0];
-        renderMatchUI(activeMatch);
-      }
-    });
-  }, 2500);
-}
-
-function renderMatchUI(m) {
-  var myId = localStorage.getItem('cf_i');
-  document.getElementById('m-ta').innerText = m.team_a;
-  document.getElementById('m-tb').innerText = m.team_b;
-  var bannedArr = m.banned ? m.banned.split(',') : new Array();
-  var mapsDiv = document.getElementById('m-maps');
-  mapsDiv.innerHTML = '';
+    // Круговая иконка уровня (дуга начинается с 7 часов как на скриншоте)
+    function makeBadge(elo, size) {
+      var d = getLvlData(elo);
+      var r = 17;
+      var circ = 2 * Math.PI * r;
+      var dash = (d.p / 100) * circ;
