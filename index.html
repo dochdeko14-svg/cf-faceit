@@ -110,13 +110,10 @@ input { width: 100%; padding: 12px; margin: 8px 0; background: #111; border: 1px
 </div>
 
 <script>
-  window.onload = function() { setTimeout(function(){ document.getElementById('loader').style.display='none'; }, 800); };
-setTimeout(function(){
-  document.getElementById('loader').style.display='none';
+window.onload = function(){
   if(!localStorage.getItem('n')) document.getElementById('reg-modal').style.display='flex';
   else upd();
-}, 800);
-
+};
 function saveProf(){
   var n=document.getElementById('in-nick').value.trim(), i=document.getElementById('in-id').value.trim();
   if(!n||!i) return alert('Заполни поля!');
