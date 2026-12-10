@@ -21,7 +21,7 @@ body { background:#0f0f0f; color:#fff; font-family:sans-serif; margin:0; padding
 .modal { position:fixed; inset:0; background:rgba(0,0,0,0.95); display:none; align-items:center; justify-content:center; padding:20px; z-index:99; }
 input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; background:#111; border:1px solid #333; color:#fff; border-radius:8px; font-size:16px; }
 .bar-wrap { display:flex; align-items:flex-end; gap:6px; height:120px; padding-top:20px; border-bottom:1px solid #333; }
-.bar { flex:1; background:#ff5500; border-radius:4px 4px 0 0; min-height:10px; position:relative; }
+.bar { flex:1; background:#ff5500; border-radius:4px 4px 0 0; min-height:10px; }
 .bar.peak { background:#ffd700; }
 .top-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2a2a2a; }
 .top-row:last-child { border-bottom:none; }
@@ -90,9 +90,7 @@ input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; backgroun
 
 <div id="p-top" class="page">
   <h2 style="margin:0 0 12px;">Топ-100 игроков</h2>
-  <div class="card" id="top-list">
-    <div style="color:#888;text-align:center;">Загрузка рейтинга...</div>
-  </div>
+  <div class="card" id="top-list"><div style="color:#888;text-align:center;">Загрузка...</div></div>
   <button class="btn2" id="btn-ref-top">🔄 Обновить список</button>
 </div>
 
@@ -101,12 +99,10 @@ input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; backgroun
   <div class="nav-i" data-t="stats">📈<br>Стата</div>
   <div class="nav-i" data-t="top">🏆<br>Топ-100</div>
 </div>
-
 <script>
-var SB_URL = 'https://supabase.co';
+var SB_URL = 'https://' + 'zrmijtaieavyqwekmtls' + '.supabase.co/rest/v1/players';
 var SB_KEY = 'sb_publishable__f2dayrio_Tsxffmrb4xbg_uCEzMHkL';
-
-var st = JSON.parse(localStorage.getItem('cf_v2') || '{"elo":1000,"peak":1000,"k":0,"d":0,"m":0,"h":[1000]}');
+var st = JSON.parse(localStorage.getItem('cf_v3') || '{"elo":1000,"peak":1000,"k":0,"d":0,"m":0,"h":[1000]}');
 
 function syncCloud() {
   var n = localStorage.getItem('cf_n');
@@ -121,13 +117,7 @@ function syncCloud() {
       'Prefer': 'resolution=merge-duplicates'
     },
     body: JSON.stringify({
-      game_id: i,
-      nick: n,
-      elo: st.elo,
-      peak: st.peak,
-      kills: st.k,
-      deaths: st.d,
-      matches: st.m
+      game_id: i, nick: n, elo: st.elo, peak: st.peak, kills: st.k, deaths: st.d, matches: st.m
     })
   }).catch(function(){});
 }
@@ -135,11 +125,8 @@ function syncCloud() {
 function loadTop() {
   var box = document.getElementById('top-list');
   box.innerHTML = '<div style="color:#888;text-align:center;">Загрузка...</div>';
-  fetch(SB_URL + '?select=nick,elo,peak,kills,deaths&order=elo.desc&limit=100', {
-    headers: {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY
-    }
+  fetch(SB_URL + '?select=nick,elo,kills,deaths&order=elo.desc&limit=100', {
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
   })
   .then(function(r) { return r.json(); })
   .then(function(list) {
@@ -148,14 +135,11 @@ function loadTop() {
       return;
     }
     var html = '';
-    for (var idx = 0; idx < list.length; idx++) {
-      var p = list[idx];
-      var col = idx === 0 ? '#ffd700' : idx === 1 ? '#c0c0c0' : idx === 2 ? '#cd7f32' : '#888';
+    for (var x = 0; x < list.length; x++) {
+      var p = list[x];
+      var col = x === 0 ? '#ffd700' : x === 1 ? '#c0c0c0' : x === 2 ? '#cd7f32' : '#888';
       var kd = p.deaths > 0 ? (p.kills / p.deaths).toFixed(2) : Number(p.kills || 0).toFixed(2);
-      html += '<div class="top-row">' +
-        '<div><b style="color:' + col + ';">#' + (idx + 1) + '</b> ' + p.nick + ' <span style="font-size:11px;color:#888;">(K/D ' + kd + ')</span></div>' +
-        '<b style="color:#ff5500;">' + p.elo + ' ELO</b>' +
-      '</div>';
+      html += '<div class="top-row"><div><b style="color:' + col + ';">#' + (x + 1) + '</b> ' + p.nick + ' <span style="font-size:11px;color:#888;">(K/D ' + kd + ')</span></div><b style="color:#ff5500;">' + p.elo + ' ELO</b></div>';
     }
     box.innerHTML = html;
   })
@@ -167,17 +151,14 @@ function loadTop() {
 function render() {
   var n = localStorage.getItem('cf_n');
   var i = localStorage.getItem('cf_i');
-  if (!n || !i) {
-    document.getElementById('reg').style.display = 'flex';
-    return;
-  }
+  if (!n || !i) { document.getElementById('reg').style.display = 'flex'; return; }
   document.getElementById('u-nick').innerText = n;
   document.getElementById('u-id').innerText = 'ID: ' + i;
   document.getElementById('u-lead').innerText = '👑 ' + n + ' (Лидер) — Готов';
   document.getElementById('u-elo').innerText = st.elo + ' ELO';
   document.getElementById('st-elo').innerText = st.elo;
   document.getElementById('st-peak').innerText = st.peak;
-  var lvl = st.elo>=2000?10:st.elo>=1500?7:st.elo>=1100?4:3;
+  var lvl = st.elo >= 2000 ? 10 : st.elo >= 1500 ? 7 : st.elo >= 1100 ? 4 : 3;
   document.getElementById('u-lvl').innerText = 'LVL ' + lvl;
   document.getElementById('st-kd').innerText = st.d > 0 ? (st.k / st.d).toFixed(2) : st.k.toFixed(2);
   document.getElementById('st-avg').innerText = st.m > 0 ? (st.k / st.m).toFixed(1) : '0.0';
@@ -204,12 +185,8 @@ document.getElementById('btn-reg').onclick = function() {
   render();
 };
 
-document.getElementById('btn-open-m').onclick = function() {
-  document.getElementById('m-box').style.display = 'flex';
-};
-document.getElementById('btn-close').onclick = function() {
-  document.getElementById('m-box').style.display = 'none';
-};
+document.getElementById('btn-open-m').onclick = function() { document.getElementById('m-box').style.display = 'flex'; };
+document.getElementById('btn-close').onclick = function() { document.getElementById('m-box').style.display = 'none'; };
 
 document.getElementById('btn-calc').onclick = function() {
   var r1 = Number(document.getElementById('r1').value);
@@ -223,4 +200,40 @@ document.getElementById('btn-calc').onclick = function() {
   st.elo = Math.max(100, st.elo + ch);
   if (st.elo > st.peak) st.peak = st.elo;
   st.k += k; st.d += d; st.m += 1; st.h.push(st.elo);
-  localStorage.setItem('cf_v2', JSON.stringify(st));
+  localStorage.setItem('cf_v3', JSON.stringify(st));
+  document.getElementById('m-box').style.display = 'none';
+  document.getElementById('msg').innerText = 'Матч учтён! ELO: ' + (ch > 0 ? '+' : '') + ch;
+  render();
+};
+
+var srch = false;
+document.getElementById('btn-play').onclick = function() {
+  srch = !srch;
+  this.innerText = srch ? 'ОТМЕНИТЬ ПОИСК (7/10)' : 'ИГРАТЬ 5v5';
+  this.style.background = srch ? '#cc2929' : '#ff5500';
+};
+
+document.getElementById('btn-inv').onclick = function() {
+  window.open('https://t.me!', '_blank');
+};
+
+document.getElementById('btn-ref-top').onclick = loadTop;
+
+var navs = document.querySelectorAll('.nav-i');
+for (var j = 0; j < navs.length; j++) {
+  navs[j].onclick = function() {
+    var pgs = document.querySelectorAll('.page');
+    for (var p = 0; p < pgs.length; p++) pgs[p].classList.remove('active');
+    for (var n = 0; n < navs.length; n++) navs[n].classList.remove('active');
+    var t = this.getAttribute('data-t');
+    document.getElementById('p-' + t).classList.add('active');
+    this.classList.add('active');
+    render();
+    if (t === 'top') loadTop();
+  };
+}
+
+render();
+</script>
+</body>
+</html>
