@@ -23,6 +23,8 @@ input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; backgroun
 .bar-wrap { display:flex; align-items:flex-end; gap:6px; height:120px; padding-top:20px; border-bottom:1px solid #333; }
 .bar { flex:1; background:#ff5500; border-radius:4px 4px 0 0; min-height:10px; position:relative; }
 .bar.peak { background:#ffd700; }
+.top-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2a2a2a; }
+.top-row:last-child { border-bottom:none; }
 </style>
 </head>
 <body>
@@ -87,12 +89,11 @@ input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; backgroun
 </div>
 
 <div id="p-top" class="page">
-  <h2 style="margin:0 0 12px;">Топ-100</h2>
-  <div class="card">
-    <div style="padding:8px 0;border-bottom:1px solid #2a2a2a;"><b style="color:#ffd700;">#1</b> s1mple_mobile — <b>2840 ELO</b></div>
-    <div style="padding:8px 0;border-bottom:1px solid #2a2a2a;"><b style="color:#c0c0c0;">#2</b> m0NESY_cf — <b>2715 ELO</b></div>
-    <div style="padding:8px 0;"><b style="color:#cd7f32;">#3</b> ZywOo_pro — <b>2690 ELO</b></div>
+  <h2 style="margin:0 0 12px;">Топ-100 игроков</h2>
+  <div class="card" id="top-list">
+    <div style="color:#888;text-align:center;">Загрузка рейтинга...</div>
   </div>
+  <button class="btn2" id="btn-ref-top">🔄 Обновить список</button>
 </div>
 
 <div class="nav">
@@ -102,7 +103,66 @@ input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0; backgroun
 </div>
 
 <script>
+var SB_URL = 'https://supabase.co';
+var SB_KEY = 'sb_publishable__f2dayrio_Tsxffmrb4xbg_uCEzMHkL';
+
 var st = JSON.parse(localStorage.getItem('cf_v2') || '{"elo":1000,"peak":1000,"k":0,"d":0,"m":0,"h":[1000]}');
+
+function syncCloud() {
+  var n = localStorage.getItem('cf_n');
+  var i = localStorage.getItem('cf_i');
+  if (!n || !i) return;
+  fetch(SB_URL + '?on_conflict=game_id', {
+    method: 'POST',
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates'
+    },
+    body: JSON.stringify({
+      game_id: i,
+      nick: n,
+      elo: st.elo,
+      peak: st.peak,
+      kills: st.k,
+      deaths: st.d,
+      matches: st.m
+    })
+  }).catch(function(){});
+}
+
+function loadTop() {
+  var box = document.getElementById('top-list');
+  box.innerHTML = '<div style="color:#888;text-align:center;">Загрузка...</div>';
+  fetch(SB_URL + '?select=nick,elo,peak,kills,deaths&order=elo.desc&limit=100', {
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY
+    }
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(list) {
+    if (!Array.isArray(list) || list.length === 0) {
+      box.innerHTML = '<div style="color:#888;text-align:center;">Пока нет игроков</div>';
+      return;
+    }
+    var html = '';
+    for (var idx = 0; idx < list.length; idx++) {
+      var p = list[idx];
+      var col = idx === 0 ? '#ffd700' : idx === 1 ? '#c0c0c0' : idx === 2 ? '#cd7f32' : '#888';
+      var kd = p.deaths > 0 ? (p.kills / p.deaths).toFixed(2) : Number(p.kills || 0).toFixed(2);
+      html += '<div class="top-row">' +
+        '<div><b style="color:' + col + ';">#' + (idx + 1) + '</b> ' + p.nick + ' <span style="font-size:11px;color:#888;">(K/D ' + kd + ')</span></div>' +
+        '<b style="color:#ff5500;">' + p.elo + ' ELO</b>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  })
+  .catch(function() {
+    box.innerHTML = '<div style="color:#cc2929;text-align:center;">Ошибка загрузки базы</div>';
+  });
+}
 
 function render() {
   var n = localStorage.getItem('cf_n');
@@ -131,6 +191,7 @@ function render() {
     b.style.height = Math.max(15, Math.round((st.h[x] / max) * 100)) + '%';
     ch.appendChild(b);
   }
+  syncCloud();
 }
 
 document.getElementById('btn-reg').onclick = function() {
@@ -163,35 +224,3 @@ document.getElementById('btn-calc').onclick = function() {
   if (st.elo > st.peak) st.peak = st.elo;
   st.k += k; st.d += d; st.m += 1; st.h.push(st.elo);
   localStorage.setItem('cf_v2', JSON.stringify(st));
-  document.getElementById('m-box').style.display = 'none';
-  document.getElementById('msg').innerText = 'Матч учтён! ELO: ' + (ch > 0 ? '+' : '') + ch;
-  render();
-};
-
-var srch = false;
-document.getElementById('btn-play').onclick = function() {
-  srch = !srch;
-  this.innerText = srch ? 'ОТМЕНИТЬ ПОИСК (7/10)' : 'ИГРАТЬ 5v5';
-  this.style.background = srch ? '#cc2929' : '#ff5500';
-};
-
-document.getElementById('btn-inv').onclick = function() {
-  window.open('https://t.me!', '_blank');
-};
-
-var navs = document.querySelectorAll('.nav-i');
-for (var j = 0; j < navs.length; j++) {
-  navs[j].onclick = function() {
-    var pgs = document.querySelectorAll('.page');
-    for (var p = 0; p < pgs.length; p++) pgs[p].classList.remove('active');
-    for (var n = 0; n < navs.length; n++) navs[n].classList.remove('active');
-    document.getElementById('p-' + this.getAttribute('data-t')).classList.add('active');
-    this.classList.add('active');
-    render();
-  };
-}
-
-render();
-</script>
-</body>
-</html>
