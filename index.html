@@ -134,7 +134,7 @@ function upd(){
   document.getElementById('d-elo').innerText=st.elo+' ELO';
   document.getElementById('s-elo').innerText=st.elo;
   document.getElementById('s-peak').innerText=st.peak;
-  var lvl = st.elo>=2000?10:st.elo>=1750?9:st.elo>=1530?8:st.elo>=1350?7:st.elo>=1200?6:st.elo>=1050?5:st.elo>=900?4:st.elo>=750?3:st.elo>=500?2:1;
+  var lvl = st.elo >= 2000 ? 10 : st.elo >= 1500 ? 7 : st.elo >= 1100 ? 4 : 3;
   document.getElementById('d-lvl').innerText='LVL '+lvl;
   document.getElementById('s-kd').innerText = st.d>0 ? (st.k/st.d).toFixed(2) : st.k.toFixed(2);
   document.getElementById('s-avg').innerText = st.m>0 ? (st.k/st.m).toFixed(1) : '0.0';
